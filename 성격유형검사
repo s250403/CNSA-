@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNSA 성격 유형 & 스트레스 종합 검사</title>
+    <style>
+        :root {
+            --primary-color: #0f4c81;
+            --accent-color: #ff6b6b;
+            --background-color: #f4f6f9;
+            --card-color: #ffffff;
+            --text-color: #2d3748;
+            --border-color: #e2e8f0;
+        }
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 680px;
+            width: 100%;
+            background: var(--card-color);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .screen { display: none; }
+        .active { display: block; }
+        h1 { color: var(--primary-color); font-size: 26px; margin-bottom: 15px; font-weight: 800; line-height: 1.4; }
+        .subtitle { color: #718096; font-size: 15px; margin-bottom: 30px; line-height: 1.6; }
+        
+        /* 버튼 스타일 */
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.2);
+        }
+        .btn:hover { background-color: #0b365d; transform: translateY(-2px); }
+        
+        /* 진행 바 */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+        .progress-bar {
+            flex: 1;
+            background-color: #edf2f7;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress {
+            background: linear-gradient(90deg, var(--primary-color), #3182ce);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .progress-text { font-size: 13px; color: #a0aec0; font-weight: bold; width: 45px; }
+        
+        /* 질문 및 선택지 */
+        .question { font-size: 19px; font-weight: 700; margin-bottom: 30px; line-height: 1.6; color: #1a202c; text-align: left; }
+        .answer-btn {
+            display: block;
+            width: 100%;
+            background: #fff;
+            border: 2px solid var(--border-color);
+            padding: 18px;
+            margin-bottom: 14px;
+            text-align: left;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #4a5568;
+            transition: all 0.2s ease;
+            line-height: 1.5;
+        }
+        .answer-btn:hover {
+            background: #f7fafc;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateX(4px);
+        }
+        
+        /* 결과 화면 디자인 */
+        .result-title { font-size: 20px; font-weight: 700; color: #4a5568; margin-top: 10px; }
+        .result-combination { font-size: 32px; font-weight: 800; color: var(--primary-color); margin: 15px 0 30px 0; letter-spacing: -0.5px; }
+        
+        /* 결과 블록 카드 */
+        .result-card {
+            text-align: left;
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+        .card-tag {
+            display: inline-block;
+            background: #ebf8ff;
+            color: #2b6cb0;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+        .card-tag.stress-tag { background: #fff5f5; color: #c53030; }
+        .card-tag.match-tag { background: #f0fff4; color: #22543d; }
+        
+        .card-title { font-size: 18px; font-weight: 700; color: #1a202c; margin: 0 0 12px 0; display: flex; align-items: center; gap: 6px; }
+        .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .grid-item { background: #fff; padding: 12px 15px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 14px; }
+        .grid-item strong { color: var(--primary-color); display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; }
+        
+        .card-text { font-size: 14.5px; line-height: 1.68; color: #4a5568; margin: 0; }
+        .bullet-list { margin: 8px 0 0 0; padding-left: 20px; font-size: 14px; color: #4a5568; line-height: 1.6; }
+        .bullet-list li { margin-bottom: 6px; }
+        
+        .divider { height: 1px; background: #e2e8f0; margin: 15px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <h1>CNSA 성격 유형 &<br>스트레스 종합 검사</h1>
+        <div class="subtitle">
+            교내 모티브 건물과 핵심 시설을 기반으로 설계된 성격 유형과<br>
+            학업 환경 속 나의 스트레스 대처 방식을 정밀 분석합니다.
+        </div>
+        <button class="btn" onclick="startTest()">분석 시작하기</button>
+    </div>
+
+    <div id="question-screen" class="screen">
+        <div class="progress-container">
+            <div class="progress-bar"><div id="progress" class="progress"></div></div>
+            <div id="progress-text" class="progress-text">0 / 12</div>
+        </div>
+        <div id="question-text" class="question">질문 로딩 중...</div>
+        <div id="answer-buttons"></div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <div class="result-title">종합 분석 리포트</div>
+        <div id="result-combination" class="result-combination">유형 조합</div>
+        
+        <div class="result-card" id="personality-card"></div>
+        
+        <div class="result-card" id="stress-card"></div>
+
+        <div class="result-card" id="match-card"></div>
+        
+        <button class="btn" onclick="location.reload()" style="margin-top: 10px;">다시 테스트하기</button>
+    </div>
+</div>
+
+<script>
+    // 질문 데이터 구성
+    const questions = [
+        { q: "Q1. 드디어 기다리던 축제(또는 행사) 시즌! 당신이 가장 설레거나 참여하고 싶은 역할은?", a: [{t:"화려한 무대(갤럭시홀) 위에서 내 끼와 연습한 결과물을 완벽하게 보여주는 주인공", v:"C"}, {t:"축제 기획단에 들어가 축제 전반을 조율하고, 부스들을 연결해 판을 짜는 총괄 기획자", v:"N"}, {t:"최신 장비나 IT 기술을 활용해 축제용 앱을 만들거나 무대 시스템, 조명/음향 데이터를 다루는 기술 스태프", v:"S"}, {t:"축제의 감동적인 스토리를 담아 카드뉴스를 제작하거나, 사람들의 감성을 자극하는 포스터를 그리는 홍보 아티스트", v:"A"}]},
+        { q: "Q2. 큰 비중이 걸린 수행평가 조별 과제가 시작되었다. 당신이 조에서 자진해서 맡는 포지션은?", a: [{t:"묵묵하고 끈기 있게 자료를 조사하고 채워 넣으며, 마지막까지 엉덩이 붙이고 앉아 PPT를 완성하는 역할", v:"C"}, {t:"\"너는 이거 하고, 너는 이거 해!\" 조원들의 장점을 파악해 역할을 나누고 일정을 체크하며 전체를 이끄는 조장", v:"N"}, {t:"조원들이 가져온 자료의 출처를 검증하고, 논리적 오류나 데이터 오류가 없는지 칼같이 잡아내는 분석관", v:"S"}, {t:"발표의 전체적인 흐름을 매끄러운 스토리로 다듬고, 발표 당일 사람들의 마음을 사로잡는 메인 발표자", v:"A"}]},
+        { q: "Q3. 시험 기간, 대규모 면학실에 앉아 공부를 하던 중 예상치 못한 난관(막히는 문제나 슬럼프)에 부딪혔을 때 당신은?", a: [{t:"\"내가 이기나 네가 이기나 해보자.\" 이해가 될 때까지 자리를 지키며 끝까지 혼자 파고든다.", v:"C"}, {t:"\"얘들아, 이거 어떻게 풀어?\" 친구들에게 물어보거나 잘하는 애를 찾아가서 힌트를 얻고 정보를 모은다.", v:"N"}, {t:"오답 노트를 펴고 내가 왜 틀렸인지 철저하게 원인을 분석한 뒤, 가장 효율적인 다른 풀이법을 찾아낸다.", v:"S"}, {t:"지금 내 마음을 가라앉히는 게 우선! 잠깐 복도 바람을 쐬거나 일기장에 감정을 털어내며 멘탈을 먼저 케어한다.", v:"A"}]},
+        { q: "Q4. 평소 관심 있던 분야에 대해 심화 탐구 보고서(소논문 등)를 써야 한다. 당신이 주제를 정하는 기준은?", a: [{t:"시간이 오래 걸리고 과정이 힘들더라도, 나만의 깊이 있는 학업적 역량을 증명할 수 있는 고난도 주제", v:"C"}, {t:"인문학과 자연과학을 연결하거나, 최근 트렌드와 사회적 이슈를 엮어낼 수 있는 흥미로운 융합 주제", v:"N"}, {t:"철저한 실험과 수치적 데이터, 혹은 통계 프로그램을 돌려 확실한 '결과'와 '근거'를 도출할 수 있는 과학적 주제", v:"S"}, {t:"인간의 심리, 문화, 언어 등 사람들의 삶과 마음에 와닿고 깊은 울림을 줄 수 있는 인문사회학적 주제", v:"A"}]},
+        { q: "Q5. 주말에 친구들과 모여서 놀기로 했다. 이때 당신의 스타일은?", a: [{t:"내가 가고 싶었던 장소나 하고 싶었던 활동을 미리 철저하게 계획해 두고 그대로 실행한다.", v:"C"}, {t:"단톡방에서 \"뭐 할까? 어디 갈까?\" 투표를 올리고 의견을 조율해 모두가 만족할 만한 최적의 루트를 짠다.", v:"N"}, {t:"이동 동선, 비용, 가성비, 평점 등을 데이터 기반으로 꼼꼼하게 따져보고 가장 효율적인 선택지를 제안한다.", v:"S"}, {t:"그날의 분위기, 인스타 감성 맛집, 예쁜 풍경이 있는 곳을 중요하게 생각하며 친구들과 깊은 이야기를 나누는 것을 기대한다.", v:"A"}]},
+        { q: "Q6. 친구가 다가와 울적한 표정으로 \"나 이번 시험 열심히 준비했는데 완전히 망쳤어...\"라고 말할 때, 당신의 본능적인 반응은?", a: [{t:"\"다음 시험에 만회하면 돼. 나랑 면학실에서 같이 다음 계획 짜보자!\" (위로와 함께 극복 계획 제시)", v:"C"}, {t:"\"진짜 속상하겠다... 기분 전환하게 맛있는 거 먹으러 갈래? 내가 다른 애들도 부를까?\" (분위기 전환과 환경 환기)", v:"N"}, {t:"\"어떤 과목이 밀렸어? 실수가 많았던 거야, 공부 방향이 틀렸던 거야?\" (실패 원인 분석 모드 가동)", v:"S"}, {t:"\"헐... 진짜 속상하겠다. 네가 얼마나 밤새워 노력했는지 내가 다 아는데...\" (말없이 안아주며 폭풍 공감)", v:"A"}]},
+        { q: "Q7. 조별 과제 중 한 조원이 전혀 참여하지 않고 무임승차를 하려고 한다. 당신의 대처법은?", a: [{t:"스트레스받으며 싸우느니 '내가 그냥 다 하고 말지'라는 마음으로 밤을 새워서라도 퀄리티를 채워버린다.", v:"C"}, {t:"단톡방이나 대면으로 \"너 이 부분 안 하면 우리 전체 일정 밀려\"라며 단호하게 경고하고 역할을 강제로 다시 지정한다.", v:"N"}, {t:"역할 분담 내역서와 기여도를 칼같이 기록해 두고, 최종 제출 시 선생님께 제출할 보고서에 해당 조원의 이름을 뺀다.", v:"S"}, {t:"혹시 무슨 피치 못할 사정이 있는지 개인적으로 조심스럽게 연락해 이야기를 들어보고 독려한다.", v:"A"}]},
+        
+        // 스트레스 유형 질문 (Q8 ~ Q12)
+        { q: "Q8. 기숙사 점호 시간이 다 되어가는데, 오늘따라 유독 과제와 수행평가가 심하게 밀려 스트레스가 정점을 찍었다. 이때 나의 상태는?", a: [{t:"룸메이트가 사소한 말을 걸거나 짐 챙기는 소리만 내도 순간 울컥하며 짜증이 확 난다.", v:"폭발형"}, {t:"기숙사 침대에 들어가 커튼을 치고 이불을 머리 끝까지 뒤집어쓴 채 스마트폰만 보며 현실을 차단한다.", v:"동굴형"}, {t:"머릿속에 할 일들이 떠다녀 기숙사 소등 후에도 스탠드를 켜고 동동거리지만, 정작 불안해서 진도가 안 나간다.", v:"과부하형"}, {t:"\"아, 몰라... 어떻게든 되겠지.\" 배터리가 0%가 된 것처럼 알람도 안 맞추고 그냥 쓰러져 잠만 자고 싶다.", v:"무기력형"}]},
+        { q: "Q9. 스트레스를 잔뜩 안고 머리를 식히려 자판기 앞으로 갔다. 그런데 하필 내가 뽑으려던 음료가 품절이거나 돈을 먹었을 때, 나의 본능적인 반응은?", a: [{t:"\"아, 진짜 왜 이래?!\" 자판기 반환구를 탁탁 치거나 혼잣말로 거칠게 짜증을 내며 에너지를 분출한다.", v:"폭발형"}, {t:"누군가와 마주치거나 말 섞기 싫어서 그냥 깊은 한숨을 한 번 쉬고 조용히 자리를 뜬다.", v:"동굴형"}, {t:"'왜 하필 지금 이러지? 돈 돌려받으려면 행정실에 가야 하나?' 안 그래도 복잡한 머릿속에 할 일이 하나 더 늘어난 것 같아 멘탈이 혼란해진다.", v:"과부하형"}, {t:"짜증을 낼 기운조차 없어서 멍하니 자판기를 바라보다가 털레털레 걸어 나온다.", v:"무기력형"}]},
+        { q: "Q10. 오늘 급식실 메뉴가 내가 정말 싫어하는 음식이거나, 줄이 너무 길어서 스트레스가 극에 달했을 때 내가 취할 행동은?", a: [{t:"\"오늘 급식 진짜 에바다...\"라며 주변 친구들에게 폭풍 불만을 토로하고 맛있는 자극(매운 맛, 자극적인 간식)을 찾아 매점으로 돌진한다.", v:"폭발형"}, {t:"급식실의 시끄러운 소음조차 스트레스라, 대충 몇 숟가락만 빨리 먹고 혼자 조용한 교실이나 산책로로 대피한다.", v:"동굴형"}, {t:"밥을 먹으면서도 \"이거 빨리 먹고 가서 면학실 자리 잡고 과제 해야 하는데...\" 하며 시간 계산을 하느라 밥이 입으로 들어가는지 코로 들어가는지 모른다.", v:"과부하형"}, {t:"줄 서는 것도 귀찮고 먹는 것도 귀찮아서 그냥 점심을 굶거나 대충 때우고 교실 책상에 엎드려 있는다.", v:"무기력형"}]},
+        { q: "Q11. 면학실에 앉아 공부를 하려는데, 안 그래도 스트레스가 가득한 상황에서 주변의 소음(책장 넘기는 소리, 기침 소리 등)이 계속 거슬린다면?", a: [{t:"소리가 나는 쪽을 날카로운 눈빛으로 쳐다보거나, 내 필기구를 일부러 탁탁 소리 내며 불편한 심기를 대놓고 표출한다.", v:"폭발형"}, {t:"노이즈 캔슬링 이어폰을 귀가 아플 정도로 꽉 끼거나, 아예 짐을 싸서 아무도 없는 빈 교실이나 노트북 존으로 자리를 옮긴다.", v:"동굴형"}, {t:"'저 소리 때문에 집중이 안 되네, 오늘 계획 다 밀리겠다...'라며 주변 소음에 신경을 쓰느라 정작 책은 한 페이지도 못 넘기고 안절부절못한다.", v:"과부하형"}, {t:"짜증을 내거나 자리를 옮길 의욕도 없어서 그냥 책 위에 이마를 대고 엎드려 멍을 때린다.", v:"무기력형"}]},
+        { q: "Q12. 일주일 동안 기숙사 생활을 하며 온갖 스트레스를 견뎌내고 드디어 금요일 귀가 버스(또는 부모님 차)에 탔을 때, 내가 스트레스를 해소하는 방식은?", a: [{t:"친구나 가족에게 일주일 동안 학교에서 있었던 억울하고 빡쳤던 일들을 아웃사이더 랩처럼 쏟아내며 스트레스를 푼다.", v:"폭발형"}, {t:"버스 창가에 머리를 기대고 이어폰을 낀 채 집 정문에 도착할 때까지 누구의 방해도 받지 않고 혼자만의 세상에 잠긴다.", v:"동굴형"}, {t:"집에 가는 길에도 주말 동안 집에서 해야 할 수행평가와 학원 숙제 스케줄러를 정리하며 끊임없이 머리를 굴린다.", v:"과부하형"}, {t:"출발하자마자 기절하듯 잠들어서 집에 도착할 때까지 세상모르고 시체처럼 잔다.", v:"무기력형"}]}
+    ];
+
+    let currentIdx = 0;
+    const score = { C:0, N:0, S:0, A:0, 폭발형:0, 동굴형:0, 과부하형:0, 무기력형:0 };
+
+    // 이미지 파일 기반 데이터 매핑
+    const dbPersonality = {
+        'C': {
+            title: "C형 (Creativity)",
+            facility: "특별교과동 (C동), 대규모 면학실, 갤럭시홀(시청각실)",
+            summary: "창의적인 몰입가 \"목표가 정해지면 끝까지 파고드는 엉덩이가 무거운 전략가\"",
+            merit: ["뛰어난 집중력과 강한 인내심", "철저하고 계획적인 실행력", "판이 깔리면 완벽히 해내는 무대 체질"],
+            demerit: ["한번 몰입하면 주변을 잘 돌보지 않음", "계획이 틀어지면 스트레스를 크게 받음"]
+        },
+        'N': {
+            title: "N형 (Networking)",
+            facility: "행정동 (N동), 다산관(도서관), 메이커 스페이스",
+            summary: "융합형 컨트롤러 \"세상의 모든 정보를 연결하고 트렌드를 이끄는 리더\"",
+            merit: ["넓은 대인관계와 빠른 정보 수집력", "인문+기술을 엮는 융합적 아이디어", "갈등을 중재하는 현실적인 해결사"],
+            demerit: ["너무 많은 일에 참견해 쉽게 지칠 수 있음", "가끔 깊이보다 넓이만 추구할 때가 있음"]
+        },
+        'S': {
+            title: "S형 (Science)",
+            facility: "자연과학동 (S동), 8개 과학 실험실, IT 컴퓨터 공학실",
+            summary: "논리적인 분석가 \"팩트와 데이터로 세상을 증명하는 스마트한 브레인\"",
+            merit: ["논리와 증거 중심의 이성적 사고", "직접 검증하는 높은 호기심과 실험정신", "뚜렷한 목표 의식과 높은 전문성"],
+            demerit: ["감정적인 대화나 공감에 서툴 수 있음", "팩트를 말하다 의도치 않게 상처를 줌"]
+        },
+        'A': {
+            title: "A형 (Art & Language)",
+            facility: "인문사회동 (A동), 인문사회 강의실, 국제교육부",
+            summary: "감성적인 표현가 \"언어와 감성으로 사람의 마음을 움직이는 예술가\"",
+            merit: ["타인의 마음을 읽는 뛰어난 공감 능력", "말과 글로 감동을 주는 스토리텔링 능력", "다양성을 인정하는 열린 글로벌 마인드"],
+            demerit: ["주변 분위기나 타인의 비판에 쉽게 상처받음", "맺고 끊음이 유유부단할 때가 있음"]
+        }
+    };
+
+    const dbStress = {
+        '폭발형': {
+            title: "🌋 Type 1: 폭발형 (주변에 짜증을 분출하는 '시한폭탄')",
+            desc: "마음대로 일이 풀리지 않거나 억울한 상황에 직면했을 때 감정을 참지 못하고 외부로 짜증을 쏟아내는 유형입니다.",
+            solution: "욱하는 순간이 오면 일단 말을 멈추고 10초간 깊은 호흡을 하며 이성 회로가 돌아올 시간을 벌어주어야 합니다. 매운 음식을 먹으며 땀을 흘리거나, 소리를 지르고, 몸을 격렬하게 움직이는 운동을 통해 내부에 쌓인 공격적 에너지를 안전하게 발산하는 것이 좋습니다."
+        },
+        '동굴형': {
+            title: "🕳️ Type 2: 동굴형 (자신만의 동굴로 숨어드는 '인간 차단기')",
+            desc: "스트레스가 과부하되면 모든 연락을 무음으로 돌리고 주변 사람들과의 소통을 완전히 거부한 채 숨어버리는 유형입니다.",
+            solution: "힘든 상태에서 타인의 간섭을 받으면 더 큰 스트레스를 받기 때문에, 이때는 철저히 혼자만의 아늑한 시간과 공간을 확보하는 것이 최선입니다. 스마트폰을 잠시 꺼둔 채 좋아하는 영상이나 책을 보거나, 조용히 음악을 들으며 지친 마음을 다정하게 다독여주세요."
+        },
+        '과부하형': {
+            title: "🤯 Type 3: 과부하형 (생각이 꼬여 제자리를 도는 '과부하 회로')",
+            desc: "해야 할 일은 산더미 같은데 막상 극심한 불안감 때문에 손에 아무것도 잡히지 않아 혼자 발만 동동 구르는 유형입니다.",
+            solution: "마감 기한이 닥치거나 능력을 벗어난 일이 몰릴 때 무너지기 쉬우므로, 이럴 때는 차라리 하던 일을 멈추고 방 청소나 책상 정리처럼 눈에 보이는 환경부터 정돈해 통제감을 얻는 것이 좋습니다. 그 후 할 일 목록을 아주 작게 쪼개어 가장 쉬운 일부터 하나씩 해결해 나가야 합니다."
+        },
+        '무기력형': {
+            title: "🪫 Type 4: 무기력형 (배터리가 완전히 방전된 '휴먼 시체')",
+            desc: "에너지 배터리가 완전히 방전되어 만사가 귀찮아지고, 무조건 침대에 누워 시체처럼 잠만 자며 상황을 회피하려는 유형입니다.",
+            solution: "아무리 노력해도 상황이 나아지지 않는다고 느낄 때 깊은 무기력에 빠지므로, 이때는 스스로를 채찍질하기보다 죄책감 없는 완벽한 휴식을 주어야 합니다. 가벼운 동네 산책으로 햇볕을 쬐거나 따뜻한 물로 샤워를 하는 등 몸의 감각을 깨우며 에너지를 바닥부터 조금씩 끌어올려야 합니다."
+        }
+    };
+
+    // 짝꿍 유형 분석 콘텐츠 데이터 커스텀 생성 (요청 사항 반영)
+    const dbMatch = {
+        'C': {
+            partner: "A형 (Art & Language)",
+            why: "C형의 묵직한 뚝심과 철저한 계획력은 다소 즉흥적일 수 있는 A형에게 안정적인 뼈대를 제공합니다. 반면, A형 특유의 풍부한 감성과 스토리텔링 능력은 C형의 딱딱한 전략에 생동감과 창의적인 영감을 불어넣어 줍니다. C형이 무대를 완벽하게 세팅하면 A형이 그 위를 감동으로 물들이는 이상적인 상호보완적 관계입니다.",
+            clash: "C형이 목표 지향적으로만 달릴 때 A형은 '로봇 같다'며 서운함을 느낄 수 있고, A형이 감정 기복이나 유유부단함을 보일 때 C형은 '비효율적이다'라며 답답해할 수 있습니다. C형은 감정적 공감 한 마디를, A형은 상대의 명확한 기준을 존중하는 노력이 필요합니다."
+        },
+        'N': {
+            partner: "S형 (Science)",
+            why: "N형은 인문과 기술을 아우르는 넓은 시야를 바탕으로 판을 짜고 사람들을 연결하는 뛰어난 리더입니다. 이때 S형의 든든한 '데이터와 논리 팩트 폭격'이 더해지면 N형의 아이디어가 현실에서 완벽하게 작동하게 됩니다. N형의 넓은 커넥션과 S형의 깊이 있는 전문성이 결합하면 조별 과제나 프로젝트에서 무적의 시너지를 발휘합니다.",
+            clash: "N형이 여러 일에 참견하느라 깊이를 놓치거나 유연하게 타협하려 할 때, 칼 같은 원칙주의자인 S형과 정면충돌할 수 있습니다. S형이 냉정하게 데이터 오류만 지적하면 N형은 공동체의 분위기를 해친다고 느낄 수 있으므로, 서로의 역할 스케일을 다름으로 인정해야 합니다."
+        },
+        'S': {
+            partner: "N형 (Networking)",
+            why: "혼자 깊이 분석하는 것을 선호하는 S형에게 다양한 사람들을 연결하고 정보를 융합해 오는 N형은 최고의 외부 창구가 됩니다. S형의 팩트 중심 사고가 자칫 차갑게 느껴질 수 있는 부분을 N형이 대인관계 능력으로 부드럽게 감싸주며, S형이 세상에 검증해낸 스마트한 지식들을 N형이 널리 트렌디하게 유통해 주는 완벽한 파트너입니다.",
+            clash: "S형의 직설적이고 칼 같은 피드백은 관계 지향적인 N형에게 상처나 피로감을 줄 수 있습니다. 반면 S형 입장에서는 N형이 확실한 근거 없이 인적 네트워크나 직감만 신뢰한다고 느낄 때 불신이 싹틀 수 있으니 주의해야 합니다."
+        },
+        'A': {
+            partner: "C형 (Creativity)",
+            why: "감성과 언어 능력이 뛰어난 아티스트형인 A형에게 끝까지 자리를 지키며 무언가를 완벽하게 완성해내는 C형의 인내심은 커다란 지지대가 됩니다. C형이 일이나 학업에 매몰되어 주변을 돌보지 못하고 지칠 때, A형이 특유의 뛰어난 공감 능력으로 마음을 다정하게 케어해주기 때문에 정신적인 치유와 동반 성장이 가능한 짝꿍입니다.",
+            clash: "A형이 타인의 비판이나 주변 분위기에 휩쓸려 쉽게 상처받을 때, 계획대로 밀고 나가는 C형은 왜 감정에 힘을 낭비하는지 이해하지 못할 수 있습니다. 갈등 시 A형은 동굴로 숨거나 유연해지려 하고 C형은 끝장 토론을 원할 수 있으니 속도 조절이 필수적입니다."
+        }
+    };
+
+    function startTest() {
+        changeScreen('start-screen', 'question-screen');
+        showQuestion();
+    }
+
+    function changeScreen(hideId, showId) {
+        document.getElementById(hideId).classList.remove('active');
+        document.getElementById(showId).classList.add('active');
+    }
+
+    function showQuestion() {
+        if(currentIdx >= questions.length) {
+            showResult();
+            return;
+        }
+        
+        // 진행바 및 텍스트 업데이트
+        document.getElementById('progress').style.width = `${((currentIdx) / questions.length) * 100}%`;
+        document.getElementById('progress-text').innerText = `${currentIdx} / ${questions.length}`;
+        
+        const qData = questions[currentIdx];
+        document.getElementById('question-text').innerText = qData.q;
+        
+        const ansArea = document.getElementById('answer-buttons');
+        ansArea.innerHTML = '';
+        
+        qData.a.forEach(ans => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.innerText = ans.t;
+            btn.onclick = () => {
+                score[ans.v]++;
+                currentIdx++;
+                showQuestion();
+            };
+            ansArea.appendChild(btn);
+        });
+    }
+
+    function showResult() {
+        changeScreen('question-screen', 'result-screen');
+        
+        // 성격유형 최댓값 산출 (C, N, S, A)
+        const mbtiTypes = ['C', 'N', 'S', 'A'];
+        let maxMbti = 'C';
+        mbtiTypes.forEach(t => {
+            if(score[t] > score[maxMbti]) maxMbti = t;
+        });
+
+        // 스트레스 유형 최댓값 산출
+        const stressTypes = ['폭발형', '동굴형', '과부하형', '무기력형'];
+        let maxStress = '폭발형';
+        stressTypes.forEach(t => {
+            if(score[t] > score[maxStress]) maxStress = t;
+        });
+
+        // 타이틀 조합 노출
+        document.getElementById('result-combination').innerText = `${maxMbti}형 - ${maxStress}`;
+        
+        // 1. 성격 유형 카드 바인딩
+        const pData = dbPersonality[maxMbti];
+        let meritList = pData.merit.map(m => `<li>${m}</li>`).join('');
+        let demeritList = pData.demerit.map(d => `<li>${d}</li>`).join('');
+        
+        document.getElementById('personality-card').innerHTML = `
+            <span class="card-tag">PERSONALITY</span>
+            <h2 class="card-title">${pData.title}</h2>
+            <div class="card-grid">
+                <div class="grid-item"><strong>모티브 건물 & 시설</strong>${pData.facility}</div>
+                <div class="grid-item"><strong>한 줄 요약</strong>${pData.summary}</div>
+            </div>
+            <p class="card-text" style="font-weight:bold; margin-bottom:4px;">[주요 성격 특징 (장점)]</p>
+            <ul class="bullet-list" style="margin-bottom:12px;">${meritList}</ul>
+            <p class="card-text" style="font-weight:bold; margin-bottom:4px;">[주의해야 할 점 (단점)]</p>
+            <ul class="bullet-list">${demeritList}</ul>
+        `;
+
+        // 2. 스트레스 유형 카드 바인딩
+        const sData = dbStress[maxStress];
+        document.getElementById('stress-card').innerHTML = `
+            <span class="card-tag stress-tag">STRESS PROFILE</span>
+            <h2 class="card-title">${sData.title}</h2>
+            <p class="card-text" style="margin-bottom:12px;"><strong>정의:</strong> ${sData.desc}</p>
+            <div class="divider"></div>
+            <p class="card-text"><strong>💡 나만의 맞춤형 대처법:</strong> ${sData.solution}</p>
+        `;
+
+        // 3. 환상의 짝꿍 카드 바인딩
+        const mData = dbMatch[maxMbti];
+        document.getElementById('match-card').innerHTML = `
+            <span class="card-tag match-tag">BEST PARTNER</span>
+            <h2 class="card-title">🤝 환상의 짝꿍: ${mData.partner}</h2>
+            <p class="card-text" style="margin-bottom:12px;"><strong>왜 최고의 짝꿍일까?</strong><br>${mData.why}</p>
+            <div class="divider"></div>
+            <p class="card-text"><strong>⚡ 혹시 이런 점은 주의하세요 (갈등 요인):</strong><br>${mData.clash}</p>
+        `;
+    }
+</script>
+</body>
+</html>
